@@ -1,0 +1,51 @@
+% Shared preamble for main SIMAX manuscript and supplementary materials
+% Uses official SIAM LaTeX macro class `siamart251216.cls` (Dec 2025).
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsfonts,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{epstopdf}
+\usepackage{algorithmic}
+\usepackage[nopatch=eqnum]{microtype}
+\ifpdf
+  \DeclareGraphicsExtensions{.pdf,.eps,.png,.jpg}
+\else
+  \DeclareGraphicsExtensions{.eps}
+\fi
+
+% Oxford comma in cleveref lists (SIAM style)
+\newcommand{\creflastconjunction}{, and~}
+
+% SIAM-style remark and example environments
+\newsiamremark{remark}{Remark}
+\newsiamremark{example}{Example}
+
+% Running headers (SIAM standard)
+\headers{Exponential Ambiguity and Depth-Six Recovery}{D. Reed}
+
+% Title and author metadata (supplement class prepends "Supplementary Material:")
+\title{Exact Exponential Ambiguity and Optimal Depth-Six Recovery from Boundary Matrix Moments in Balanced Coupled Chains\thanks{This revised manuscript (Version~4.1.0, Zenodo DOI \nolinkurl{10.5281/zenodo.25582932}) refines the archived Version~4.0.0 preprint~\cite{Reed2026v4} (\nolinkurl{10.5281/zenodo.25567263}) and earlier revisions hosted under Zenodo Concept DOI \nolinkurl{10.5281/zenodo.25518880}, including Version~1.0.0~\cite{Reed2026v1} (\nolinkurl{10.5281/zenodo.25518881}), Version~2.1.2 (\nolinkurl{10.5281/zenodo.25552854}), and Version~3.0.0~\cite{Reed2026v3} (\nolinkurl{10.5281/zenodo.25558672}). Standalone Core Lean~4 proofs, exact-arithmetic certificates, and benchmark code/data are archived under the same Concept DOI.}}
+
+\author{Dustin Reed\thanks{Omniforge Labs (\email{research@omniforge.biz}, ORCID: \url{https://orcid.org/0009-0001-3463-3143}).}}
+
+% Shared math macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\svec}{\operatorname{svec}}
+\newcommand{\vech}{\operatorname{vech}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\GL}{\operatorname{GL}}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Boundary-Probed Coupled-Chain Recovery Explorer (Standalone Companion)</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #131a30; --border: #253052; --text: #e6ecf8;
+    --muted: #93a1c2; --blue: #38bdf8; --green: #34d399; --amber: #fbbf24;
+    --rose: #fb7185; --violet: #c084fc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--border); background: #0f162a; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 1.15rem; }
+  .sub { color: var(--muted); font-size: 0.85rem; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; display: grid; gap: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+  select, input[type=range] { background: #0b1020; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.9rem; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 0.98rem; color: var(--blue); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+  .exact { background: rgba(52,211,153,.16); color: var(--green); }
+  .declined { background: rgba(251,191,36,.16); color: var(--amber); }
+  .ambiguous { background: rgba(251,113,133,.16); color: var(--rose); }
+  .insufficient_depth { background: rgba(147,161,194,.16); color: var(--muted); }
+  .mat { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.82rem; background: #0b1020; padding: 10px; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; white-space: pre; }
+  .note { background: rgba(56,189,248,.1); border-left: 3px solid var(--blue); padding: 10px 12px; border-radius: 6px; font-size: 0.86rem; }
+  svg { width: 100%; height: auto; display: block; background: #0b1020; border-radius: 8px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Boundary-Probed Coupled-Chain Recovery Explorer</h1>
+    <div class="sub">Offline Clean-Room Companion (v4.1.0) — Exact Rational Scenarios &amp; Universal (u, L) Scaling (Audited Op Counts)</div>
+  </div>
+  <div class="sub" id="meta">Loading shared_axis_bundle.json...</div>
+</header>
+<main>
+  <div class="controls">
+    <label for="scSel"><strong>Scenario:</strong></label>
+    <select id="scSel"></select>
+    <label for="kSlider" style="margin-left:12px;"><strong>Observation Depth K:</strong> <span id="kVal">6</span></label>
+    <input id="kSlider" type="range" min="0" max="9" value="6" />
+  </div>
+
+  <div class="note" id="noteBox"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>14D Interaction Topology &amp; Symmetry Highlight</h2>
+      <svg id="topoSvg" viewBox="0 0 640 240"></svg>
+    </div>
+    <div class="card">
+      <h2>Ground Truth H vs. Indistinguishable Witnesses</h2>
+      <div class="sub" id="detVsId" style="margin-bottom:8px;"></div>
+      <div class="mat" id="matBox"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Synchronized Decoder Comparison (Exact Rational Arithmetic)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Decoder</th><th class="num">Depth K</th><th>Status</th>
+          <th class="num">Dec Ops</th><th class="num">Replay Ops</th><th class="num">Total Ops</th>
+          <th class="num">Max Den Bits</th><th>Outcome / Justification</th>
+        </tr>
+      </thead>
+      <tbody id="methodBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Universal All-(u, L) Constant-Depth K=6 Square-Tail Scaling</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Geometry (u, L)</th><th class="num">Ambient d</th><th class="num">Hidden Links</th>
+          <th class="num">K_sq vs K_worst</th><th class="num">Steps Saved</th>
+          <th class="num">K_sq Total Ops</th><th class="num">Baseline Total Ops</th><th class="num">Total Speedup</th>
+        </tr>
+      </thead>
+      <tbody id="scaleBody"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+let BUNDLE = null;
+
+function fmtMat(M) {
+  return M.map(row => "[ " + row.map(v => String(v).padStart(4)).join(" ") + " ]").join("\n");
+}
+
+function drawTopology(broken) {
+  const svg = document.getElementById("topoSvg");
+  const S = [[110, 38], [260, 38], [410, 38]];
+  const U = [[110, 112], [260, 112], [410, 112]];
+  const S4 = [38, 195];
+  const W = Array.from({length: 7}, (_, j) => [108 + j * 82, 195]);
+  let out = "";
+  if (broken) {
+    out += `<rect x="486" y="166" width="132" height="58" rx="10" fill="rgba(192,132,252,0.12)" stroke="#c084fc" stroke-dasharray="5 4" stroke-width="1.6"/>`;
+    out += `<text x="552" y="158" fill="#c084fc" font-size="11" text-anchor="middle">Klein V4 blind spot</text>`;
+  }
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 7; j++) {
+      out += `<line x1="${U[i][0]}" y1="${U[i][1]}" x2="${W[j][0]}" y2="${W[j][1]}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>`;
+    }
+    out += `<line x1="${S[i][0]}" y1="${S[i][1]}" x2="${U[i][0]}" y2="${U[i][1]}" stroke="#94a3b8" stroke-width="2"/>`;
+  }
+  out += `<line x1="${S4[0]}" y1="${S4[1]}" x2="${W[0][0]}" y2="${W[0][1]}" stroke="#94a3b8" stroke-width="2"/>`;
+  for (let j = 0; j < 6; j++) {
+    if (broken && j === 4) {
+      const mx = (W[4][0] + W[5][0]) / 2;
+      out += `<line x1="${mx-8}" y1="183" x2="${mx+8}" y2="207" stroke="#fb7185" stroke-width="2.5"/>`;
+      out += `<line x1="${mx-8}" y1="207" x2="${mx+8}" y2="183" stroke="#fb7185" stroke-width="2.5"/>`;
+      continue;
+    }
+    out += `<line x1="${W[j][0]}" y1="${W[j][1]}" x2="${W[j+1][0]}" y2="${W[j+1][1]}" stroke="#94a3b8" stroke-width="2"/>`;
+  }
+  const node = (x, y, txt, col) =>
+    `<circle cx="${x}" cy="${y}" r="16" fill="${col}" stroke="#0b1020" stroke-width="2"/><text x="${x}" y="${y+4}" fill="#0b1020" font-size="11" font-weight="700" text-anchor="middle">${txt}</text>`;
+  S.forEach((p, i) => out += node(p[0], p[1], "S" + (i + 1), "#38bdf8"));
+  out += node(S4[0], S4[1], "S4", "#38bdf8");
+  U.forEach((p, i) => out += node(p[0], p[1], "U" + (i + 1), "#fbbf24"));
+  W.forEach((p, j) => out += node(p[0], p[1], "W" + (j + 1), (broken && j >= 5) ? "#c084fc" : "#34d399"));
+  svg.innerHTML = out;
+}
+
+function renderScenario() {
+  const idx = parseInt(document.getElementById("scSel").value, 10);
+  const K = parseInt(document.getElementById("kSlider").value, 10);
+  document.getElementById("kVal").textContent = K;
+  const sc = BUNDLE.scenarios[idx];
+  const broken = sc.id.includes("broken");
+  drawTopology(broken);
+  document.getElementById("noteBox").innerHTML = `<strong>${sc.title}</strong> — ${sc.subtitle || ""}<br/>${sc.highlight_note || ""}`;
+  document.getElementById("detVsId").textContent = sc.detection_vs_identification || "";
+
+  let matTxt = "Primary H (3 x 7):\n" + fmtMat(sc.H_primary);
+  if (sc.alt_witnesses && sc.alt_witnesses.length) {
+    sc.alt_witnesses.slice(0, 2).forEach((w, i) => {
+      matTxt += `\n\nIndistinguishable Witness #${i + 1}:\n` + fmtMat(w.H || w);
+    });
+  }
+  if (sc.per_K && sc.per_K[K]) {
+    const rk = sc.per_K[K].R_K || sc.per_K[K].reading;
+    if (rk) matTxt += `\n\nObserved 4x4 Block R_${K}:\n` + fmtMat(rk);
+  }
+  document.getElementById("matBox").textContent = matTxt;
+
+  const tbody = document.getElementById("methodBody");
+  tbody.innerHTML = (sc.all_methods || []).map(m => {
+    const active = m.K <= K ? "" : " style='opacity:0.45'";
+    return `<tr${active}>
+      <td><strong>${m.label}</strong></td>
+      <td class="num">${m.K}</td>
+      <td><span class="badge ${m.status}">${m.status}</span></td>
+      <td class="num">${m.dec_ops}</td>
+      <td class="num">${m.replay_ops}</td>
+      <td class="num"><strong>${m.total_ops}</strong></td>
+      <td class="num">${m.den_bits}</td>
+      <td>${m.reason || ""}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderScaling() {
+  const rows = (BUNDLE.universal_square_tail_all_u_L && BUNDLE.universal_square_tail_all_u_L.rows) || BUNDLE.universal_square_tail_all_u_L || [];
+  if (!Array.isArray(rows)) return;
+  document.getElementById("scaleBody").innerHTML = rows.map(r => {
+    const sp = r.total_ops_speedup ? Number(r.total_ops_speedup).toFixed(2) + "x" : "-";
+    return `<tr>
+      <td>(${r.u}, ${r.L})</td><td class="num">${r.ambient_d}</td><td class="num">${r.hidden_links}</td>
+      <td class="num">${r.K_sq} vs ${r.K_worst}</td><td class="num">${r.steps_saved}</td>
+      <td class="num"><strong>${r.sq_total_ops}</strong></td><td class="num">${r.base_total_ops}</td><td class="num"><strong>${sp}</strong></td>
+    </tr>`;
+  }).join("");
+}
+
+fetch("./shared_axis_bundle.json")
+  .then(r => r.json())
+  .then(data => {
+    BUNDLE = data;
+    document.getElementById("meta").textContent = `${data.scenarios.length} scenarios loaded (offline clean-room)`;
+    const sel = document.getElementById("scSel");
+    sel.innerHTML = data.scenarios.map((s, i) => `<option value="${i}">${s.title}</option>`).join("");
+    sel.addEventListener("change", renderScenario);
+    document.getElementById("kSlider").addEventListener("input", renderScenario);
+    renderScenario();
+    renderScaling();
+  })
+  .catch(err => {
+    document.getElementById("meta").textContent = "Serve locally with `python3 -m http.server` to load shared_axis_bundle.json (" + err + ")";
+  });
+</script>
+</body>
+</html>

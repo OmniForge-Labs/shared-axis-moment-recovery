@@ -1,0 +1,391 @@
+% Official SIAM Supplementary Materials using `siamart251216.cls`
+\documentclass[review,supplement,onefignum,onetabnum]{siamart251216}
+
+\input{shared_header}
+\headers{Exponential Ambiguity \& Depth-Six}{D. Reed}
+\externaldocument[][nocite]{manuscript}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\raggedbottom
+
+\ifpdf
+\hypersetup{
+  pdftitle={Supplementary Materials: Exact Exponential Ambiguity and Optimal Depth-Six Recovery from Boundary Matrix Moments in Balanced Coupled Chains},
+  pdfauthor={Dustin Reed}
+}
+\fi
+
+\begin{document}
+
+\maketitle
+
+\section*{Index of Supplementary Materials}
+Per SIAM supplementary-material guidelines, this supplement provides companion supporting artifacts referenced in the main manuscript (every core theorem proof, including Theorems~\ref{thm:allu_k5}, \ref{thm:deg4u}, \ref{thm:pos_exp}, \ref{thm:partial_m6}, \ref{thm:single_scalar}, \ref{thm:allu_hh_pos}, Propositions~\ref{prop:pos_sing_fiber} and~\ref{prop:shallow}, and Remark~\ref{rem:realization}, appears in full in the main manuscript). All 13 numerical and certificate LaTeX tables across the manuscript and supplement (Tables~\ref{tab:families}--\ref{tab:timedomain}, \ref{tab:sm_ops}--\ref{tab:sm_thm63}, and \ref{tab:sm_spec}--\ref{tab:sm_qsp}, plus the archived matrix catalog in Section~\ref{sm:thm63}; 14 auto-generated \texttt{.tex} files total) are generated directly from verified JSON artifacts by \nolinkurl{python/generate_tables.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Index of Supplementary Materials and companion archive artifacts.}
+\label{tab:sm_index}
+{\footnotesize\renewcommand{\arraystretch}{1.06}%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{3.40cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{4.30cm} @{}}
+\toprule
+Section / Item & Companion File(s) & Artifact Type & Purpose / Justification \\
+\midrule
+Section~\ref{sm:alg} & \nolinkurl{data/op_count_audit_v2.json}, \nolinkurl{paper/figures/fig4_exact_op_counts.pdf} & Algorithms, Table~\ref{tab:sm_ops}, Fig.~\ref{fig:sm_ops} & Pseudocode for Alg.~\ref{alg:sqtail}--\ref{alg:timedomain}, RNG/generator bounds, exact op-count table \& figure \\
+Section~\ref{sm:allu} & \nolinkurl{python/verify_all_u_k5.py}, \nolinkurl{verify_depth_five_v4.py}, \nolinkurl{verify_positive_singular_fibers.py}, \nolinkurl{verify_hankel_rank_all_u.py}, \nolinkurl{verify_depth_five_symbolic_v4.py} & Exact, Gr\"obner, \& 65-digit cross-checks & Exact $\Z/\Q/\F_p$, Gr\"obner, Bareiss, and 64/65-digit checks for Sec.~\ref{sec:obstructions}, Rem.~\ref{rem:codim2}, Rem.~\ref{rem:realization}, and Sec.~\ref{sec:discussion} \\
+Section~\ref{sm:thm63} & \nolinkurl{python/independent_verifier.py}, \nolinkurl{data/theorem63_certificates_v2.json} & Archived Bareiss certificates & Archival v2/v3 positive Householder pairs $(H_1^{(u)}, H_2^{(u)})$ and 10 Bareiss dets ($u=2..6$) \\
+Section~\ref{sm:ce} & \nolinkurl{python/independent_verifier.py} & Exact rational catalog & Complete 8-counterexample catalog (CE-1--CE-8) \& v3.0.0 $\to$ v4.0.0 $\to$ v4.1.0 theorem map \\
+Section~\ref{sm:lean} & \nolinkurl{lean/SharedAxis*.lean} (4 modules) & Core Lean~4 (\texttt{v4.36.0}) & Complete 76-principal-theorem inventory (328 total declarations, 9,026 lines) \\
+Section~\ref{sm:extended} & \nolinkurl{data/numerical_stability_results_v2.json}, \nolinkurl{data/time_domain_tomography_results_v2.json} & Extended tables \& notes & Hann-FFT vs.\ ESPRIT audit, fixed-time/damping table, QSP scaling, BLAS note \\
+Archive root & \nolinkurl{verify_all.sh}, \nolinkurl{SHA256SUMS}, \nolinkurl{viz/index.html} & Verification \& visualizer & One-command clean-room replay, SHA-256 manifest, offline HTML5 explorer \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =============================================================================
+\section{Algorithm Specifications, Generator Bounds, and Operation-Count Breakdown}
+\label{sm:alg}
+% =============================================================================
+
+Algorithms~\ref{alg:sqtail} and~\ref{alg:timedomain} specify the stabilized constant-depth moment and continuous-time solvers benchmarked in Sections~\ref{sec:numerics}--\ref{sec:timedomain} of the main manuscript.
+
+\begin{algorithm}[!htbp]
+\caption{Pole-Free Constant-Depth Square-Tail Solver (\textsc{SpecJ+LM})}
+\label{alg:sqtail}
+\begin{algorithmic}[1]
+\STATE{\textbf{Input:} Noisy boundary moments $\tilde{R}_0,\dots,\tilde{R}_{K_{\mathrm{sq}}}$ ($K_{\mathrm{sq}} = L - u + 2$) and inverse-std weights $w_3,\dots,w_{K_{\mathrm{sq}}}$ (e.g., observable Weyl weights $\hat{\rho}_{R_4}^{-k}$ from $\hat{\rho}_{R_4} = 1.05(2 + \sqrt{\max(\lambda_{\max}(\tilde{L}_4 - I_u), 0)})$).}
+\STATE{\textbf{Output:} Reconstructed coupling matrix $\hat{H} \in \R^{u \times L}$.}
+\STATE{Peel prefix columns $\hat{h}_1,\dots,\hat{h}_p$ ($p = L - u$) via~\eqref{eq:krylov_rec}--\eqref{eq:peel_col}; set $a \leftarrow \hat{h}_{p-1}$, $b \leftarrow \hat{h}_p$.}
+\STATE{Form symmetrized residuals $(A, B, C)$ via~\eqref{eq:resAB}--\eqref{eq:resC}; compute singular values $\sigma_1 \ge \dots \ge \sigma_u$ of $A$.}
+\STATE{Initialize candidate set $\mathcal{C} \leftarrow \emptyset$.}
+\IF{$\sigma_u / \max(\sigma_1, 1) \le 5 \times 10^{-2}$}
+  \STATE{Compute SVD singular-tail kernel-peeling candidate $\hat{H}_{\mathrm{svd}}$ via Theorem~\ref{thm:ker}; append to $\mathcal{C}$ if finite and $\|\hat{H}_{\mathrm{svd}}\|_F \le 10^6$.}
+\ENDIF
+\IF{$\sigma_u / \max(\sigma_1, 1) > 10^{-14}$}
+  \STATE{Set $Q \leftarrow A^{-1}$, $\lambda \leftarrow 1 + b^T Q b$, $c \leftarrow a - B Q b$, $\tilde{J} \leftarrow \frac{1}{2}(J + J^T)$ via~\eqref{eq:J_beta}.}
+  \STATE{Extract leading eigenpair $(\mu_1, q_1)$ of $\tilde{J}$; set $|\hat{v}| \leftarrow \sqrt{\max(\mu_1, 0)}\, q_1$.}
+  \FOR{$s \in \{+1, -1\}$}
+    \STATE{Set $\hat{x}_1 \leftarrow (s|\hat{v}| - c)/\lambda$; generate $\hat{x}_2,\dots,\hat{x}_u$ via~\eqref{eq:tail_rec}; append $\hat{H}_s$ to $\mathcal{C}$ if finite.}
+  \ENDFOR
+\ENDIF
+\STATE{Rank $\mathcal{C}$ by overflow-guarded weighted replay residual $\bigl(\sum_{k=3}^{K_{\mathrm{sq}}} w_k^2 \|R_k(\hat{H}) - \tilde{R}_k\|_F^2\bigr)^{1/2}$.}
+\STATE{Polish the winning seed (top two seeds if $\sigma_1/\sigma_u > 50$) with up to $8$ damped analytical-Jacobian LM steps on $\tilde{R}_3,\dots,\tilde{R}_{K_{\mathrm{sq}}}$; return the lowest-residual $\hat{H}$.}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Continuous-Time Basin Locator (\textsc{JA-SpecJ+DK})}
+\label{alg:timedomain}
+\begin{algorithmic}[1]
+\STATE{\textbf{Input:} Noisy boundary Green's function samples $G_{\mathrm{obs}}(t_m) \in \C^{s \times s}$ ($m=1,\dots,N_t$), uniform sampling grid $\{t_m\}$, known damping rate $\Gamma \ge 0$, and spectral scale $\rho$ (either user-specified or estimated via observable-only Block-Hankel ESPRIT $\hat{\rho}_{\mathrm{ESP}}$ with safety factor $1.10$, zero access to ground-truth $H$).}
+\STATE{\textbf{Output:} Reconstructed coupling matrix $\hat{H} \in \R^{u \times L}$.}
+\STATE{Solve the decoupled even/odd ridge-regularized Jacobi--Anger least-squares systems for Chebyshev moments $\hat{C}_3,\dots,\hat{C}_{K_{\mathrm{sq}}}$ (with known structural $C_0 = I_s$, $C_1 = 0$, $C_2 = (2/\rho^2 - 1)I_s$).}
+\STATE{Propagate estimation variances through the exact Chebyshev-to-monomial transform to obtain $(\tilde{R}_0,\dots,\tilde{R}_{K_{\mathrm{sq}}})$ and inverse-std block weights $w_3,\dots,w_{K_{\mathrm{sq}}}$.}
+\STATE{Run Algorithm~\ref{alg:sqtail} (including its $8$-iter moment-space LM stage, \textsc{JA-SpecJ+mLM} / \texttt{K6\_JA\_mLM}) on $(\tilde{R}_0,\dots,\tilde{R}_{K_{\mathrm{sq}}})$ to obtain the warm start $\hat{H}^{(0)}$. (Note: baseline \textsc{JA-Peel+DK} / \texttt{Kw\_JA\_dkLM} feeds raw $K_w$ peeling directly into Step~6 without an intermediate moment-LM stage.)}
+\STATE{Polish $\hat{H}^{(0)}$ directly against raw $G_{\mathrm{obs}}(t_m)$ via overflow-guarded damped LM with the exact Daleckii--Krein spectral Fr\'echet Jacobian~\cite[Theorem~3.11]{Higham2008} (up to $18$ iterations; $14$ at $(8,12)$).}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Explicit Benchmark Instance-Generator Selection Bounds}
+Every test ensemble in \nolinkurl{python/shared_axis_companion/numerical_stability.py} and \nolinkurl{time_domain_tomography.py} uses an independent SHA-256-seeded RNG stream per experiment (\texttt{stable\_tag\_seed}) and explicit deterministic selection bounds:
+\begin{enumerate}
+  \item \emph{Well-conditioned family (\texttt{gen\_well\_conditioned\_family}):} Prefix entries $H_{ij} \stackrel{\text{i.i.d.}}{\sim} \operatorname{Unif}[-2, 2]$; tail $X = U \diag(s_{\mathrm{tail}}) V^T$ with Haar-random orthogonal $U, V$ (QR of Gaussian matrices) and $s_{\mathrm{tail}} = \operatorname{linspace}(2.2, 0.8, u)$ (giving $\kappa(A) = 7.5625 \le 16.0$ identically); accepted iff $\kappa(A) \le 16.0$ and $|\beta| \ge 0.2$.
+  \item \emph{Near-vanishing $\beta$ family ($14$D, \texttt{gen\_near\_vanishing\_beta\_family}):} Entries $\operatorname{Unif}[-2,2]$ filtered to $\kappa(A) \le 25.0$, with column $h_4 = b$ scaled by $\varepsilon \in \{0, 10^{-6}, 10^{-4}, 10^{-3}, 10^{-2}\}$ cyclically (driving $\beta \to 0$ via $b$-scaling; \textsc{SpecJ} remains pole-free for arbitrary $\beta \to 0$).
+  \item \emph{Ill-conditioned tail family ($14$D, \texttt{gen\_ill\_conditioned\_tail\_family}):} Prefix entries $\operatorname{Unif}[-2,2]$, tail singular values $(2.5, 1.2, s_{\min})$ cycling through $s_{\min} \in \{10^{-1}, 3\times 10^{-2}, 10^{-2}, 3\times 10^{-3}, 10^{-3}\}$ (giving $\kappa(A) = (2.5/s_{\min})^2 \le 6.25\times 10^6$).
+  \item \emph{Rank-2 singular tail family ($14$D, \texttt{gen\_rank2\_singular\_tail\_family}):} Prefix entries $\operatorname{Unif}[-2,2]$, tail columns $x_1, x_2 \sim \operatorname{Unif}[-2,2]^3$, $x_3 = \alpha_1 x_1 + \alpha_2 x_2$ with $\alpha_1, \alpha_2 \sim \operatorname{Unif}[-1.5, 1.5]$, accepted when $\|x_1 \times x_2\|_2 \ge 0.5$ and $|b^T n| \ge 0.4$ for unit $n = (x_1 \times x_2)/\|x_1 \times x_2\|_2$.
+\end{enumerate}
+The fixed $(3,7)$ benchmark matrix $H_{\mathrm{mix}}$ (code identifier \texttt{MIXED\_EXAMPLE}) used in Table~\ref{tab:sm_ops}, Figure~\ref{fig:sm_ops}, and the horizon/noise boundary sweeps is
+\[
+  H_{\mathrm{mix}} = \begin{pmatrix} 1 & -1 & 2 & 1 & -2 & 1 & 2 \\ -2 & 1 & 1 & -1 & 2 & -2 & 1 \\ 1 & 2 & -1 & 2 & 1 & 1 & -2 \end{pmatrix} \in \Z^{3 \times 7}.
+\]
+Solver naming map between main-text labels and JSON benchmark keys: \textsc{SpecJ} $\leftrightarrow$ \texttt{k6\_spectral\_j}, \textsc{SpecJ+LM} $\leftrightarrow$ \texttt{k6\_spectral\_lm}, \textsc{Peel} $\leftrightarrow$ \texttt{col\_by\_col\_kL2}, \textsc{Peel+LM} $\leftrightarrow$ \texttt{col\_by\_col\_kL2\_lm}, \textsc{Cold-5 LM} $\leftrightarrow$ \texttt{cold\_multistart\_k6\_lm}, \textsc{JA-SpecJ+DK} $\leftrightarrow$ \texttt{K6\_JA\_dkLM}, \textsc{JA-Peel+DK} $\leftrightarrow$ \texttt{Kw\_JA\_dkLM}, \textsc{Rand-3/10 DK} $\leftrightarrow$ \texttt{Rand3\_dkLM}/\texttt{Rand10\_dkLM}, \textsc{Oracle DK} $\leftrightarrow$ \texttt{Oracle\_dkLM}, and \textsc{QSP SpecJ+LM} $\leftrightarrow$ \texttt{qsp\_K6\_LM}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational operation counts (auto-generated from \nolinkurl{data/op_count_audit_v2.json}; top block on $H_{\mathrm{mix}}$, bottom block on the balanced scaling sequence). At $(3,7)$, adjugate hoisting with rank-6 polarization cuts decoder ops by $34.7\%$ ($792 \to 517$) and intermediate denominators from $13$ to $1$~bit; across $L = u + 4$, total savings grow from $1.34\times$ at $(2,6)$ to $3.34\times$ at $(6,10)$.}
+\label{tab:sm_ops}
+\resizebox{\textwidth}{!}{\input{tables/tab_ops.tex}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_exact_op_counts.pdf}
+  \caption{Exact-rational operation-count audit (\nolinkurl{data/op_count_audit_v2.json}), complementing Table~\ref{tab:sm_ops} and Section~\ref{sec:degen} of the main manuscript. (a) Breakdown of decoder and half-power replay ops on $(3,7)$ \texttt{MIXED\_EXAMPLE}, contrasting specialized adjugate-hoisted+rank-6 ($1{,}147$ ops, $1$-bit denominators), general all-$(u,L)$ hoisted ($1{,}202$ ops), unhoisted direct ($1{,}422$ ops), and $K=9$ peeling ($2{,}433$ ops). (b) Balanced $L=u+4$ total op scaling from $(2,6)$ to $(6,10)$.}
+  \label{fig:sm_ops}
+\end{figure}
+
+% =============================================================================
+\section{Exact, Symbolic, and 65-Digit Certificates for Section~\ref{sec:obstructions}}
+\label{sm:allu}
+% =============================================================================
+
+\subsection{All-\texorpdfstring{$u$}{u} Reversal Collisions, Bareiss Determinants, and 64-Digit Continuations}
+The pure-stdlib verifier \nolinkurl{python/verify_all_u_k5.py} (zero third-party imports, zero \texttt{float}, zero \texttt{assert}, byte-identical under \texttt{python3 -I} and \texttt{python3 -IO}, 5/5 live tamper tests rejected) independently cross-checks Theorem~\ref{thm:allu_k5} and exports \nolinkurl{data/all_u_k5_verification_v3.json}:
+\begin{enumerate}
+  \item \emph{Exact integer $M(H)^0\dots M(H)^6$ reversal collisions ($h_3 = 0$, $X_1 = 10 X_0 + \mathbf{1}\mathbf{1}^T$, $X_2 = X_1 P$):} Verified exact integer equality $R_k(H_1) = R_k(H_2)$ ($0 \le k \le 5$) and exact separation $(m_6(H_1) - m_6(H_2))_1 = 10 \neq 0$ across all ten balanced dimensions $u \in \{2, 3, 4, 5, 6, 7, 8, 10, 12, 16\}$ (ambient dimension $d = 11$ through $d = 53$).
+  \item \emph{Exact Bareiss determinants matching~\eqref{eq:det_2_2u} ($u = 1\dots 8$):} Table~\ref{tab:sm_allu_dets} confirms $|\det DG_0(X_0)| = |\det DG_0(X_0 P)| = 2^{2u}$, the exact sign ratio $(-1)^{u\lfloor(u+1)/2\rfloor}$, and nonvanishing $\det DG_0(10 X_0 + \mathbf{1}\mathbf{1}^T)$ for $u = 1\dots 8$.
+  \item \emph{64-digit \texttt{Decimal} strictly positive continuations ($h_3 > 0$, $u \in \{7, 8, 10, 12\}$):} Table~\ref{tab:sm_allu_cont} exhibits explicit strictly positive pairs $(H_1, H_2) \in \R_{>0}^{u\times(u+4)}$ validated directly through full $M(H)^0\dots M(H)^6$ with $R_0\dots R_5$ match to $\le 2\times 10^{-61}$ (relative $\le 9.8\times 10^{-64}$), $\|m_6^{(1)} - m_6^{(2)}\|_\infty \ge 0.988$, and well-conditioned Jacobians.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact fraction-free Bareiss integer Jacobian determinants $\det DG_0(X_0)$ and $\det DG_0(X_0 P)$ for $u = 1\dots 8$ (auto-generated from \nolinkurl{data/all_u_k5_verification_v3.json}), matching $|\det DG_0| = 2^{2u}$ and sign ratio $(-1)^{u\lfloor(u+1)/2\rfloor}$ in Theorem~\ref{thm:allu_k5}.}
+\label{tab:sm_allu_dets}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_allu_dets.tex}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{64-digit \texttt{Decimal} strictly positive ($h_3 > 0$) continuation pairs for $u \in \{7, 8, 10, 12\}$ validated directly through full $M(H)^0\dots M(H)^6$ (auto-generated from \nolinkurl{data/all_u_k5_verification_v3.json}).}
+\label{tab:sm_allu_cont}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_allu_cont.tex}}
+\end{table}
+
+\subsection{Exact Rational, Gr\"obner, 65-Digit, and v4.1.0 Certificates (Section~\ref{sec:obstructions}, Remarks~\ref{rem:codim2} and~\ref{rem:realization}, and Section~\ref{sec:discussion})}
+\label{sm:v4_certs}
+Four independent companion scripts validate the Version~4.0.0 and Version~4.1.0 extensions directly from the ambient matrix model~\eqref{eq:model_M}:
+\begin{enumerate}
+  \item \emph{Pure-stdlib exact arithmetic (\nolinkurl{python/verify_depth_five_v4.py} $\to$ \nolinkurl{data/depth_five_v4_verification.json}):} AST-audited for zero \texttt{assert}, zero \texttt{float}, and stdlib-only imports, byte-identical under \texttt{python3 -I} and \texttt{python3 -IO} with 6/6 live tamper tests rejected. It verifies: (a)~Theorem~\ref{thm:partial_m6}'s $L_6$- and $\alpha_6$-free rational decoder (given strictly $(R_0,\dots,R_5, m_6)$ computed from full $M(H)^0\dots M(H)^6$) across 27/27 positive matrices (seed \texttt{25558672}, $u=2..10$), 27/27 signed matrices (seed \texttt{20261223}, $u=2..10$), 9/9 sparse unit-triangular witnesses ($u=2..10$), and 10/10 exact Gaussian-rational $\Q(i)$ instances ($u=2..6$, including 5/5 CE-6 $\lambda=0$ witnesses), while rejecting singular-$A$, tampered-$m_6$, CE-8, and all 15 Family-1 pairs; (b)~exact $\alpha_6$ depth-five redundancy and non-orthogonal $\GL_u(\Q)$ equivariance ($u=2..6$); (c)~Theorem~\ref{thm:allu_hh_pos}'s unified strictly positive integer pairs across $u=2..16$ (Table~\ref{tab:sm_claimE_v4}, including exact Bareiss $\det \mathcal{K}(S_E, 5n) \neq 0$ for all $u=2..16$ and direct exact fraction-free Bareiss $\det DF_5(H^{(u)}), \det DF_5(H'^{(u)}) \neq 0$ for $u=2..6$ with sign ratio $(-1)^{u+1}$); and (d)~an independent cross-check of an alternative $\{1,2\}$-entry permutation family across $u=3..12$.
+  \item \emph{Exact symbolic Gr\"obner and 65-digit high-precision numerical cross-checks} (\nolinkurl{python/verify_depth_five_symbolic_v4.py}, exporting \nolinkurl{data/depth_five_v4_symbolic.json}, Table~\ref{tab:sm_depth5_v4}): Kept separate from the pure-stdlib path (SymPy~1.14.0, \texttt{mpmath}~1.3.0, zero \texttt{assert}, required under \texttt{-{}-require-deps} / \nolinkurl{verify_all.sh}, verified under \texttt{python3} and \texttt{python3 -O}). It certifies exact $\Q$-Gr\"obner quotient dimensions $4$ ($u=1$, squarefree) and $16$ ($u=2$), exact $\F_p$-Gr\"obner dimension $16$ across five primes $p \in \{101,103,107,109,113\}$, and exact degree-16 squarefree minimal polynomials for single-scalar projections $(1,0), (0,1), (2,-3)$ over $\Q$ and complex isotropic $(1,i)$ over $\Q(i)$ alongside explicit quantifier-reversal counterexamples ($u=2,3$); in addition, 65-digit \texttt{mpmath} \emph{high-precision numerical cross-checks} (using numerical tolerances rather than rigorous interval enclosures) inspect the $4^u$ Vandermonde pencil solutions for $u=1..4$ and ambient $M(H)^0\dots M(H)^6$ evaluations of Theorem~\ref{thm:pos_exp} at $h_3 > 0$ ($8/16$ strictly positive at $u=2$; $32/64$ at $u=3$; plus $4$ positive preimages observed at a perturbed point near $y_0$ for $u = 2, 3$).
+  \item \emph{Pure-stdlib exact arithmetic for v4.1.0 extensions} (\nolinkurl{python/verify_positive_singular_fibers.py} $\to$ \nolinkurl{data/positive_singular_fibers_v4_1.json} and \nolinkurl{python/verify_hankel_rank_all_u.py} $\to$ \nolinkurl{data/hankel_rank_all_u_v4_1.json}, Table~\ref{tab:sm_v4_1_certs}): Both are AST-audited for zero third-party imports, zero \texttt{float}, and zero \texttt{assert}, byte-identical under \texttt{python3 -I} and \texttt{python3 -IO}, each rejecting 4/4 live tamper tests. They independently verify Proposition~\ref{prop:pos_sing_fiber} across $u \in \{2,3,4,5,6,8\}$ (exact ambient $R_0..R_5$ match, $m_6$ gap $+2$, gradient minors $-4$ and $+4$, $u=2$ curve samples), exact rational full-column-rank $DF_6(H)$ witnesses for $(2,7),(2,8),(3,8),(3,9)$, Remark~\ref{rem:realization} across $u = 2..16$ (exact Bareiss $\det D_u = -1$ and $\det((\mathcal{H}_0)_{J_u,J_u}) = +1$, full rank over $\F_{2,3,5,101}$ for $u=2..12$, and exact trailing $2\times 2$ block-Lanczos invisibility through $R_6$ / visibility at $R_7$ for $u = 2,3,4$), and Remark~\ref{rem:codim2} for $u = 2..10$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer ambient-replay and Bareiss certificates for the unified all-$u$ strictly positive Householder pairs $(H^{(u)}, H'^{(u)})$ of Theorem~\ref{thm:allu_hh_pos} across $u = 2..16$ (auto-generated from \nolinkurl{data/depth_five_v4_verification.json}).}
+\label{tab:sm_claimE_v4}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_claimE_v4.tex}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Gr\"obner-basis, single-scalar minimal-polynomial, and 65-digit \texttt{mpmath} high-precision numerical cross-checks for Theorems~\ref{thm:deg4u}, \ref{thm:pos_exp}, and~\ref{thm:single_scalar} (auto-generated from \nolinkurl{data/depth_five_v4_symbolic.json}).}
+\label{tab:sm_depth5_v4}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_depth5_v4.tex}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Pure-stdlib exact arithmetic certificates for Proposition~\ref{prop:pos_sing_fiber}, Remark~\ref{rem:realization}, Remark~\ref{rem:codim2}, and Section~\ref{sec:discussion} fat-tail local identifiability (auto-generated from \nolinkurl{data/positive_singular_fibers_v4_1.json} and \nolinkurl{data/hankel_rank_all_u_v4_1.json}).}
+\label{tab:sm_v4_1_certs}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_v4_1_certs.tex}}
+\end{table}
+
+\subsection{Archived Standardized Version~2/3 Householder Pairs and Bareiss Determinants \texorpdfstring{($u \in \{2,\dots,6\}$)}{(u = 2..6)}}
+\label{sm:thm63}
+For historical continuity with Versions~2.1.2 and~3.0.0~\cite{Reed2026v3}, all five standardized strictly positive Householder collision pairs $(H_1^{(u)}, H_2^{(u)}) \in \Z_{>0}^{u\times(u+4)}$ ($u \in \{2,3,4,5,6\}$, using $w = (0,1,-2)^T$ at $u = 2$ and $w = (0,1,-2,1,0,\dots,0)^T$ for $u \ge 3$) and all ten exact arbitrary-precision Bareiss integer determinants $\det DF_5(H_1^{(u)}), \det DF_5(H_2^{(u)})$ (Table~\ref{tab:sm_thm63}) remain preserved verbatim in \nolinkurl{python/independent_verifier.py} and \nolinkurl{data/theorem63_certificates_v2.json}.
+
+\paragraph{Coordinate Ordering for $DF_5$}
+Fix $(h_1, h_2, h_3)$ and let $X_{u+1} = [h_4, \dots, h_{u+4}] \in \Z_{>0}^{u \times (u+1)}$ with leading column $x_0 = h_4$. Variables (columns $0,\dots,u(u+1)-1$) are row-major entries $(X_{u+1})_{i,j}$ ($0 \le i < u$, $0 \le j \le u$) at index $i(u+1) + j$. Equations (rows $0,\dots,u(u+1)-1$) are lexicographic upper-triangular pairs $(a,b)$ ($0 \le a \le b < u$) of $A_5(X_{u+1}) = X_{u+1} X_{u+1}^T$ followed by lexicographic upper-triangular pairs of $B_5(X_{u+1}) = X_{u+1} T_{u+1} X_{u+1}^T + h_3 x_0^T + x_0 h_3^T$. For $u = 3$, $(H_1^{(3)}, H_2^{(3)})$ is formally certified in \nolinkurl{SharedAxis.k5_strictly_positive_collision_witness}.
+
+\begin{table}[htbp]
+\centering
+\caption{Archived Version~2/3 standardized exact arbitrary-precision Bareiss integer determinants for both tail Jacobians $DF_5(H_1^{(u)}), DF_5(H_2^{(u)})$ across $u \in \{2,\dots,6\}$ (auto-generated from \nolinkurl{data/theorem63_certificates_v2.json}), complementing the unified all-$u$ family of Theorem~\ref{thm:allu_hh_pos}.}
+\label{tab:sm_thm63}
+\resizebox{\textwidth}{!}{\input{tables/tab_thm63.tex}}
+\end{table}
+
+\input{tables/tab_supp_thm63_matrices.tex}
+
+% =============================================================================
+\section{Eight-Counterexample Catalog (CE-1--CE-8) and Theorem Numbering Map}
+\label{sm:ce}
+% =============================================================================
+
+All eight boundary counterexamples below are implemented and verified in exact rational/integer arithmetic by \texttt{check\_counterexamples()} in \nolinkurl{python/independent_verifier.py}:
+\begin{description}
+  \item[CE-1 (Full-rank $K=6$ collision, $\beta=\gamma=0, a\neq 0$):] At $(2,6)$, $h_1=h_2=b=0$, $a=(-1/2, 1/2)^T$, and $X_1 = I_2$ vs.\ $X_2 = \left(\begin{smallmatrix} 0&-1\\-1&0 \end{smallmatrix}\right)$ satisfy $\det(A)=1$, $J = v v^T \neq 0$, $\beta=\gamma=0$, and agree identically on $R_0,\dots,R_6$, separating at $R_7$.
+  \item[CE-2 (General-$(u, p)$ sign flip, $a=b=0$):] For any $u \ge 2$ and prefix length $p = L - u \ge 4$, $H_1 = [0,\dots,0, I_u]$ vs.\ $H_2 = [0,\dots,0, -I_u]$ agree identically on $R_0,\dots,R_{p+2}$ ($= R_0,\dots,R_{K_{\mathrm{sq}}}$) and separate at order $R_{p+3}$ ($R_7$ for $p=4$; $R_8$ for $p=5$). Verified for $(u,p) \in \{(2,4),(3,4),(2,5),(3,5)\}$.
+  \item[CE-3 (Singular rank-2 tail, $a, b \in \im(A)$):] At $(3,7)$, $a=b=0$, $X_1 = [e_1, e_2, e_1+e_2]$ vs.\ $X_2 = -X_1$ yield $n = e_3 \in \ker(A)$ with $B n = C n = 0$ and agree identically on $R_0,\dots,R_6$, separating at $R_7$.
+  \item[CE-4 (Singular rank-1 tail, $b^T n \neq 0$, peeling fails):] At $(3,7)$, $b = e_3$ ($b^T n = 1 \neq 0$), $x_1 = x_2 = 0$, $x_3 = \pm e_2$ agree identically on $R_0,\dots,R_6$ and separate at $R_7$, proving the necessity of the step-by-step conditions in Theorem~\ref{thm:ker}(3).
+  \item[CE-5 (Non-ordered field isotropic tail):] $X = \left(\begin{smallmatrix} 1&2\\2&4 \end{smallmatrix}\right) \in \F_5^{2\times 2}$ satisfies $X \neq 0$ yet $X X^T \equiv 0 \pmod 5$.
+  \item[CE-6 (Complex $\lambda = 0$ with $\det(A) = 1$):] $X = I_u$, $b = i e_1 \in \C^u$ gives $\det(A) = 1$ yet $\lambda = 1 + b^T Q b = 0$ (outside $\mathcal{U}_{\mathrm{reg}}$, yet inside $\mathcal{U}_C$ of Theorem~\ref{thm:partial_m6}(4), verified in exact $\Q(i)$ arithmetic for $u = 2..6$).
+  \item[CE-7 ($L = 3$ boundary of $L+1$ dichotomy):] At $(2,3)$, $H_\pm = \left(\begin{smallmatrix} 1&2&\pm 3 \\ -1&1&\pm 2 \end{smallmatrix}\right)$ have all nonzero columns. From $R_0,\dots,R_4$ ($K = L+1 = 4$), $h_1$, $h_2$, and $h_3 h_3^T = \left(\begin{smallmatrix} 9&6\\6&4 \end{smallmatrix}\right)$ \emph{are} uniquely recovered; what fails at $L = 3$ is recovery of the \emph{sign} of $h_3$ at depth $4$ (since $h_2 h_3^T + h_3 h_2^T$ first enters $L_5$ at order $5 = L + 2$).
+  \item[CE-8 (Family-1 kills $L_6$-free Krylov):] For $(H_1^{(3)}, H_2^{(3)})$ of Section~\ref{sm:thm63} (Lean: \texttt{SharedAxis}, \texttt{k5\_strictly\_positive\_}\allowbreak\texttt{collision\_witness}), exact rational verification confirms $z = X^{-1} b = (2/3, 2/3, 2/3)^T$, $\tilde{w} = (1,-2,1)^T \perp z$, $M(z)\tilde{w} = -\frac{4}{3}\tilde{w}$, and $\det \mathcal{K}(M(z), z) = 0$.
+\end{description}
+
+\subsection{Version~3.0.0 to Version~4.0.0 and Version~4.1.0 Theorem Numbering Map}
+\label{sm:thm_map}
+All results in Sections~2--4 (Definition~\ref{def:ident} through Theorem~\ref{thm:genericity}), Theorems~\ref{thm:gamma} and~\ref{thm:ker}, Remark~\ref{rem:codim2}, and Remark~\ref{rem:realization} retain identical numbering across Versions~3.0.0~\cite{Reed2026v3} (DOI \nolinkurl{10.5281/zenodo.25558672}), 4.0.0~\cite{Reed2026v4} (DOI \nolinkurl{10.5281/zenodo.25567263}), and~4.1.0 (DOI \nolinkurl{10.5281/zenodo.25582932}). Section~5.4 and Section~6 updates are summarized in Table~\ref{tab:sm_thm_map}.
+
+\begin{table}[htbp]
+\centering
+\caption{Theorem numbering map across Version~3.0.0 (\texttt{10.5281/zenodo.25558672}), Version~4.0.0 (\texttt{10.5281/zenodo.25567263}), and Version~4.1.0 (\texttt{10.5281/zenodo.25582932}).}
+\label{tab:sm_thm_map}
+{\renewcommand{\arraystretch}{1.02}\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+v3.0.0 Label & v4.0.0 Label & v4.1.0 Label & Description / Change Summary \\
+\midrule
+Theorem~6.1 & Theorem~6.1 & Theorem~\ref{thm:allu_k5} & All-$u$ path-reversal invariance, $|\det DG_0(X_0)|=2^{2u}$, finite separability \\
+--- & Theorem~6.2 & Theorem~\ref{thm:deg4u} & Exact $\deg_{\C}(F_5) = 4^u$ (v4.1.0: Wang~\cite{Wang2018} cited; Step~4 rank-nullity proof) \\
+--- & Lemma~6.3 & Lemma~\ref{lem:cyclic_reg} & Cyclic-normal regularity criterion and simple spectrum disjoint from $\spec(S)$ \\
+--- & Theorem~6.4 & Theorem~\ref{thm:pos_exp} & Exact $2^{2u-1}$ positive preimages \& $\le 4$ variation in $U_{\mathrm{good}}$ (v4.1.0: $V_1 n$ fix) \\
+--- & --- & Proposition~\ref{prop:pos_sing_fiber} (NEW) & Positive-dimensional ($\ge u-1$) strictly positive rank-1 singular fibers \\
+Proposition~5.4 & Theorem~6.5 & Theorem~\ref{thm:partial_m6} & All-$u$ $L_6$-free $O(u^3)$ rational recovery + Family-1 breakdown \\
+--- & Theorem~6.6 & Theorem~\ref{thm:single_scalar} & Single-scalar $(F_5, \ell m_6)$ generic rational recovery \& sharp quantifiers \\
+Theorem~6.2 & Theorem~6.7 & Theorem~\ref{thm:hh} & Universal Householder rank-2 commutator identity \\
+Theorems~6.3--6.4 & Theorem~6.8 & Theorem~\ref{thm:allu_hh_pos} & Unified all-$u \ge 2$ positive integer Householder obstructions \\
+Proposition~6.5 & Proposition~6.9 & Proposition~\ref{prop:shallow} & Shallow $K=4,5$ strata (part (3) via Theorem~\ref{thm:partial_m6}) \\
+Theorem~6.6 & Theorem~6.10 & Theorem~\ref{thm:v4} & Infinite-depth broken-chain Klein $V_4$ invariance \\
+Remark~7.1 & Remark~7.1 & Remark~\ref{rem:realization} (UPGRADED) & Constructive all-$u$ unimodular Hankel-rank proof over every field \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+% =============================================================================
+\section{Complete 76-Theorem Core Lean~4 Inventory}
+\label{sm:lean}
+% =============================================================================
+
+Tables~\ref{tab:sm_lean}--\ref{tab:sm_lean_v4} map all 76 principal audited theorems and certified lemmas (backed by 252 helper lemmas---including proof-cited helpers \texttt{peelCol\_exact}, \texttt{square\_tail\_x1\_of\_gamma}, and \texttt{square\_tail\_x1\_of\_J\_zero}---for 328 \texttt{theorem} declarations total, 9,026 lines) across the four standalone Core Lean~4 modules under \nolinkurl{lean/}: \nolinkurl{SharedAxis.lean} (1,006 lines, 12 principal), \nolinkurl{SharedAxisGeneral.lean} (2,811 lines, 16 principal), \nolinkurl{SharedAxisAllU.lean} (1,473 lines, 18 principal), and \nolinkurl{SharedAxisDepthFive.lean} (3,736 lines, 30 principal; Lean \texttt{v4.36.0}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, independently replayed via \texttt{lake env leanchecker -{}-fresh} under standard axioms only). \emph{Indexing convention:} Lean's \texttt{Fin u} indices are $0$-based, so $e_{u-1}$ in \nolinkurl{SharedAxisAllU} (entries~\#37--41) matches 1-based $e_u$ in Theorem~\ref{thm:allu_k5}, and $v_0$ in \nolinkurl{SharedAxisDepthFive} (entries~\#68--69) matches 1-based $v_1$ in Theorem~\ref{thm:allu_hh_pos}.
+
+\begin{table}[htbp]
+\centering
+\caption{Core Lean~4 (\texttt{v4.36.0}) inventory, Part~I: entries~\#1--46 across \texttt{SharedAxis}, \texttt{SharedAxisGeneral}, and \texttt{SharedAxisAllU} (preserved byte-for-byte from Version~3.0.0).}
+\label{tab:sm_lean}
+{\renewcommand{\arraystretch}{0.92}\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & Module & Principal Lean~4 Theorem & Certified Scope \\
+\midrule
+1 & \texttt{SharedAxis} & \texttt{sym\_outer\_sum\_3d\_rank6\_exact} & Rank-6 polarization of $uv^T+vu^T$ over $\Z$ \\
+2 & \texttt{SharedAxis} & \texttt{factored\_B\_known\_exact} & Factored $B_{\mathrm{known}}$ ($54 \to 12$ muls) over $\Z$ \\
+3 & \texttt{SharedAxis} & \texttt{gamma\_vanishing\_beta\_identity} & $\gamma$-identity on arbitrary $\Z$-bilinear modules \\
+4 & \texttt{SharedAxis} & \texttt{kernel\_annihilation\_Bn\_Cn} & 3D ordered-domain $\ker(A)$ annihilation over $\Z$ \\
+5 & \texttt{SharedAxis} & \texttt{householder\_rank2\_commutator\_identity} & Universal $\forall n, T, w$ rank-2 commutator \\
+6 & \texttt{SharedAxis} & \texttt{broken\_chain\_T2\_pow} & $T_2^{2m}=I_2$, $T_2^{2m+1}=T_2$ ($\forall m$) \\
+7 & \texttt{SharedAxis} & \texttt{broken\_chain\_klein\_V4\_invariance} & $V_4$ invariance of $(A_{\mathrm{iso}}, B_{\mathrm{iso}})$ \\
+8 & \texttt{SharedAxis} & \texttt{broken\_chain\_V4\_all\_k\_invariant} & Universal 14D broken-chain $V_4$ ($\forall H, \forall k$) \\
+9 & \texttt{SharedAxis} & \texttt{broken\_chain\_mixed\_V4\_orbit\_distinct} & Size-4 distinct orbit agreeing $\forall k \in \N$ \\
+10 & \texttt{SharedAxis} & \texttt{applyM\_symmetric} & 14D symmetry (intact \& broken) \\
+11 & \texttt{SharedAxis} & \texttt{sharpness\_distance\_9\_witness} & $\pm E_{1,7}$ agree $R_0..R_8$, diverge at $R_9$ \\
+12 & \texttt{SharedAxis} & \texttt{k5\_strictly\_positive\_collision\_witness} & $H_1 \neq H_2 \in \Z_{>0}^{3\times 7}$ agree $R_0..R_5, m_6$ \\
+\midrule
+13 & \texttt{SharedAxisGeneral} & \texttt{applyM\_sym\_general} & General $(u,L)$ symmetry over any \texttt{CRing} \\
+14 & \texttt{SharedAxisGeneral} & \texttt{L4\_eq} & General $(u,L)$ $L_4 = I_u + H H^T$ \\
+15 & \texttt{SharedAxisGeneral} & \texttt{L5\_eq} & General $(u,L)$ $L_5 = H T_L H^T$ \\
+16 & \texttt{SharedAxisGeneral} & \texttt{L6\_eq} & General $(u,L)$ $L_6 = L_4^2 + h_1 h_1^T + (H T_L)(H T_L)^T$ \\
+17 & \texttt{SharedAxisGeneral} & \texttt{prefix\_uniqueness\_general} & General $(u,L)$ prefix uniqueness from $R_0..R_{p+2}$ \\
+18 & \texttt{SharedAxisGeneral} & \texttt{worst\_case\_recovery\_general} & General $(u,L)$ unconditional uniqueness at $K=L+2$ \\
+19 & \texttt{SharedAxisGeneral} & \texttt{obsResA\_eq} & Observation-driven residual $A = X X^T$ \\
+20 & \texttt{SharedAxisGeneral} & \texttt{obsResB\_eq} & Observation-driven residual $B = X T_u X^T + x_1 b^T + b x_1^T$ \\
+21 & \texttt{SharedAxisGeneral} & \texttt{obsResC\_eq} & Observation-driven residual $C = (a+x_1)(a+x_1)^T + Y Y^T$ \\
+22 & \texttt{SharedAxisGeneral} & \texttt{square\_tail\_J\_rank1} & General-$u$ completion of square $J = v v^T$ (\texttt{CField}) \\
+23 & \texttt{SharedAxisGeneral} & \texttt{square\_tail\_beta\_eq} & General-$u$ trace identity $\beta = v^T Q b$ (\texttt{CField}) \\
+24 & \texttt{SharedAxisGeneral} & \texttt{square\_tail\_gamma\_eq} & General-$u$ $\gamma$-invariant $\gamma = c^T Q v$ (\texttt{CField}) \\
+25 & \texttt{SharedAxisGeneral} & \texttt{square\_tail\_recurrence\_exact} & General-$u$ three-term recurrence $x_t$ (\texttt{CField}) \\
+26 & \texttt{SharedAxisGeneral} & \texttt{universal\_square\_tail\_uniqueness} & End-to-end all-$(u,L)$ square-tail uniqueness (\texttt{CField}) \\
+27 & \texttt{SharedAxisGeneral} & \texttt{constructive\_all\_u\_L\_genericity\_witness} & All-$(u,L)$ witness $H_{\mathrm{wit}}$: $X=I_u, \lambda=2, \beta=2, \gamma=1$ \\
+28 & \texttt{SharedAxisGeneral} & \texttt{general\_u\_kernel\_annihilation} & All-$u$ ordered-domain $\ker(A)$ annihilation over $\Z$ \\
+\midrule
+29 & \texttt{SharedAxisAllU} & \texttt{revMat\_sym} & Reversal involution symmetry $P_n^T = P_n$ ($\forall n$, \texttt{CRing}) \\
+30 & \texttt{SharedAxisAllU} & \texttt{revMat\_sq} & Involution $P_n^2 = I_n$ ($\forall n$, \texttt{CRing}) \\
+31 & \texttt{SharedAxisAllU} & \texttt{revMat\_pathAdj} & Path-adjacency invariance $P_n T_n P_n^T = T_n$ ($\forall n$, \texttt{CRing}) \\
+32 & \texttt{SharedAxisAllU} & \texttt{G0\_reversal\_invariant} & Tail map invariance $G_0(X P_{u+1}) = G_0(X)$ ($\forall u$, \texttt{CRing}) \\
+33 & \texttt{SharedAxisAllU} & \texttt{reversal\_preserves\_R0\_to\_R5} & Ambient \texttt{obsBlock} match $R_0..R_5$ at $h_3=0$ ($\forall u \ge 1$) \\
+34 & \texttt{SharedAxisAllU} & \texttt{G0\_taylor\_exact} & Exact polynomial Taylor identity $G_0(X+tD)$ \\
+35 & \texttt{SharedAxisAllU} & \texttt{DG0\_at\_X0} & Exact block derivative $DG_0(X_0)[A\mid z]$ ($\forall u \ge 1$) \\
+36 & \texttt{SharedAxisAllU} & \texttt{DG0\_reversal\_equivariant} & Equivariance $DG_0(X P)[D] = DG_0(X)[D P]$ ($\forall u$, \texttt{CRing}) \\
+37 & \texttt{SharedAxisAllU} & \texttt{krylovVec\_anti\_unitriangular} & Anti-unitriangular basis $(T_u^k e_{u-1})_i$ ($\forall u \ge 1, k < u$) \\
+38 & \texttt{SharedAxisAllU} & \texttt{vec\_eq\_zero\_of\_orth\_krylov} & $(T_u^k e_{u-1})^T w = 0\ (\forall k<u) \implies w = 0$ (\texttt{CRing}) \\
+39 & \texttt{SharedAxisAllU} & \texttt{exists\_krylov\_expansion} & Endpoint cyclicity $y = \sum_{k<u} c_k T_u^k e_{u-1}$ (\texttt{CRing}) \\
+40 & \texttt{SharedAxisAllU} & \texttt{commuting\_with\_pathAdj\_is\_poly\_and\_sym} & $A T_u = T_u A \implies A = q(T_u) \land A^T = A$ (\texttt{CRing}) \\
+41 & \texttt{SharedAxisAllU} & \texttt{trace\_cancellation\_krylov} & $[A,T_u] + z e_{u-1}^T + e_{u-1} z^T = 0 \implies 2(T_u^k e_{u-1})^T z = 0$ \\
+42 & \texttt{SharedAxisAllU} & \texttt{skew\_commuting\_with\_pathAdj\_eq\_zero} & Skew $A$ commuting with $T_u$ vanishes (\texttt{CField}, $\operatorname{char}\neq 2$) \\
+43 & \texttt{SharedAxisAllU} & \texttt{DG0\_X0\_ker\_trivial} & Universal $\ker DG_0(X_0) = \{0\}$ ($\forall u \ge 1$, \texttt{CField}) \\
+44 & \texttt{SharedAxisAllU} & \texttt{DG0\_X0P\_ker\_trivial} & Universal $\ker DG_0(X_0 P_{u+1}) = \{0\}$ ($\forall u \ge 1$, \texttt{CField}) \\
+45 & \texttt{SharedAxisAllU} & \texttt{Xeps\_ne\_Xeps\_rev} & Strict distinctness $X_\epsilon \neq X_\epsilon P_{u+1}$ ($\forall u \ge 1, \forall \epsilon$) \\
+46 & \texttt{SharedAxisAllU} & \texttt{all\_u\_reversal\_collision\_and\_R6\_separation} & All-$u$ $R_0..R_5$ match + $m_6$ separation at $X_\epsilon$ vs.\ $X_\epsilon P$ \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Core Lean~4 (\texttt{v4.36.0}) inventory, Part~II: entries~\#47--76 in \texttt{SharedAxisDepthFive} (3,736 lines, 95 total declarations, 30 principal, zero Mathlib; entries~\#70--76 added in Version~4.1.0).}
+\label{tab:sm_lean_v4}
+{\renewcommand{\arraystretch}{0.94}\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & Module & Principal Lean~4 Theorem & Certified Scope \\
+\midrule
+47 & \texttt{SharedAxisDepthFive} & \texttt{alpha6\_eq\_depth5} & Exact formula $\alpha_6 = 5 + 4h_1^Th_1 + h_2^Th_2 + 2h_1^Th_3 + h_1^T L_4 h_1$ ($\forall u, L\ge 3$) \\
+48 & \texttt{SharedAxisDepthFive} & \texttt{alpha6\_determined\_by\_R0\_to\_R5} & $R_0..R_5$ equality implies $\alpha_6$ equality ($\forall u\ge 1, L\ge 3$, \texttt{CRing}) \\
+49 & \texttt{SharedAxisDepthFive} & \texttt{quadD\_sym} & Symmetry $D(y)^T = D(y)$ of quadric $D$ ($\forall u \ge 1$, \texttt{CRing}) \\
+50 & \texttt{SharedAxisDepthFive} & \texttt{quadE\_sym} & Symmetry $E(y)^T = E(y)$ of quadric $E$ ($\forall u \ge 1$, \texttt{CRing}) \\
+51 & \texttt{SharedAxisDepthFive} & \texttt{quadric\_isotropy\_D\_iff} & $Z_{X_{u+1}}^T D Z_{X_{u+1}} = 0 \iff X_{u+1} X_{u+1}^T = A_5$ ($\forall u \ge 1$, \texttt{CRing}) \\
+52 & \texttt{SharedAxisDepthFive} & \texttt{quadric\_isotropy\_E\_iff} & $Z_{X_{u+1}}^T E Z_{X_{u+1}} = 0 \iff B_5(X_{u+1}) = B_5$ ($\forall u \ge 1$, \texttt{CRing}) \\
+53 & \texttt{SharedAxisDepthFive} & \texttt{pencil\_at\_witness\_block\_diag} & At $(0, X_0)$, $D^{-1} E = \diag(T_u, T_{u+1})$ ($\forall u \ge 1$, \texttt{CRing}) \\
+54 & \texttt{SharedAxisDepthFive} & \texttt{matP\_mul\_matPInv} & Block conjugation identity $L_X L_X^{-1} = I_{2u}$ (Lean: \texttt{matP}, $\forall u \ge 1$, \texttt{CRing}) \\
+55 & \texttt{SharedAxisDepthFive} & \texttt{claimC\_block\_conjugation} & Exact $L_X^{-1} N L_X$ block upper-triangularization~\eqref{eq:PNP} ($\forall u \ge 1$) \\
+56 & \texttt{SharedAxisDepthFive} & \texttt{claimC\_W\_conjugation} & Conjugation $W = B Q = X M(z) X^{-1}$ ($\forall u \ge 1$, \texttt{CRing}) \\
+57 & \texttt{SharedAxisDepthFive} & \texttt{claimC\_krylov\_intertwining} & Krylov intertwining $\mathcal{K}(B Q, b) = X \mathcal{K}(M(z), z)$ ($\forall u \ge 1$, \texttt{CRing}) \\
+58 & \texttt{SharedAxisDepthFive} & \texttt{claimC\_krylov\_recovery} & Krylov recovery $X = \mathcal{K}(W,b)\mathcal{K}(M(z),z)^{-1}$ ($\forall u \ge 1$) \\
+59 & \texttt{SharedAxisDepthFive} & \texttt{claimC\_unit\_witness\_upper\_tri} & Unit-upper-triangular witness $\mathcal{K}(M(e_1), e_1)$ ($\forall u \ge 1$) \\
+60 & \texttt{SharedAxisDepthFive} & \texttt{reduced\_depth5\_GL\_equivariant} & Exact $\GL_u$ equivariance of reduced map $\Psi$ ($\forall u \ge 1$, \texttt{CRing}) \\
+61 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_all\_entries\_pos} & Strict positivity $H^{(u)}, H'^{(u)} \in \Z_{>0}^{u\times(u+4)}$ ($\forall u \ge 2$) \\
+62 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_distinct} & Strict distinctness $H^{(u)} \neq H'^{(u)}$ ($\forall u \ge 2$) \\
+63 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_X\_explicit\_inv} & Explicit inverse $(5(1+4u)) X^{-1}$ identity ($\forall u \ge 2$, $\Z$) \\
+64 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_Xprime\_explicit\_inv} & Explicit inverse $(25(1+4u)) (X')^{-1}$ identity ($\forall u \ge 2$, $\Z$) \\
+65 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_preserves\_R0\_to\_R5\_m6\_alpha6} & Ambient \texttt{obsBlock} match $R_0..R_5, m_6, \alpha_6$ ($\forall u \ge 2$, $\Z$) \\
+66 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_L6\_gap\_exact} & Exact $(L_6(H^{(u)}) - L_6(H'^{(u)}))_{1,1} \in \{168, 744, 1224\}$ ($\forall u \ge 2$) \\
+67 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_beta\_cleared\_exact} & Exact $125\beta = -75$ ($u=2$) / $-475$ ($u\ge 3$) ($\forall u \ge 2$) \\
+68 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_S\_eigenvector\_v0\_ne\_zero} & $S_E v = t v, v \neq 0 \implies v_0 \neq 0$ ($\forall u \ge 2$, \texttt{CRing}) \\
+69 & \texttt{SharedAxisDepthFive} & \texttt{claimE\_normal\_eigenvector\_identity} & $(5n)^T v = (-4-5t)(-2t^2+3t+1)v_0$ ($\forall u \ge 2$, \texttt{CRing}) \\
+\midrule
+70 & \texttt{SharedAxisDepthFive} & \texttt{rank1\_A5\_eq\_scalar\_outer} & Rank-1 $A_5(c x^T) = (x^T x) c c^T$ ($\forall u \ge 1$, \texttt{CRing}) \\
+71 & \texttt{SharedAxisDepthFive} & \texttt{rank1\_B5\_eq\_scalar\_outer} & Rank-1 $B_5(\gamma c, c x^T) = (x^T T_{u+1} x + 2\gamma x_0) c c^T$ ($\forall u \ge 1$, \texttt{CRing}) \\
+72 & \texttt{SharedAxisDepthFive} & \texttt{rank1\_ambient\_R0\_to\_R5\_eq} & Ambient $R_0..R_5$ invariance under equal $(f,g)$ ($\forall u \ge 2$, \texttt{CRing}) \\
+73 & \texttt{SharedAxisDepthFive} & \texttt{rank1\_all\_u\_positive\_int\_pair} & All-$u \ge 2$ positive integer rank-1 pair: $R_0..R_5$ match, $m_6$ gap $+2$ \\
+74 & \texttt{SharedAxisDepthFive} & \texttt{hankel\_witness\_krylov\_states} & Exact Krylov columns $V_0..V_3$ at $H_{\mathrm{sp}} = [0,0,0\mid I_u\mid 0]$ ($\forall u \ge 2$) \\
+75 & \texttt{SharedAxisDepthFive} & \texttt{hankel\_minor\_left\_right\_inv} & Explicit two-sided inverse $D_u^{-1} D_u = D_u D_u^{-1} = I_{3u+5}$ ($\forall u \ge 2$, \texttt{CRing}) \\
+76 & \texttt{SharedAxisDepthFive} & \texttt{hankel\_principal\_minor\_invertible} & Invertibility of $(\mathcal{H}_0)_{J_u,J_u} = D_u^T D_u$ over EVERY \texttt{CRing} ($\forall u \ge 2$) \\
+\bottomrule
+\end{tabular}}}
+\end{table}
+
+\clearpage
+% =============================================================================
+\section{Extended Spectral-Scale, Fixed-Time/Fixed-Damping, and QSP Diagnostics}
+\label{sm:extended}
+% =============================================================================
+
+\subsection{Spectral-Scale Estimator Audit: Hann-FFT Leakage vs.\ Block-Hankel ESPRIT}
+A simple Hann-windowed FFT power-threshold heuristic (\texttt{power >= 5e-3 * peak}) suffers severe window-lobe leakage on damped signals: when an extreme eigenmode has weak boundary projection (e.g., on a strictly positive $6\times 10$ matrix where $\|P v_{\max}\|_2^2 \approx 5\times 10^{-3}$), the returned frequency tracks the Hann-window width $\approx 12.64 / T$, matching the damped constant-signal control $G_{\mathrm{const}}(t) = e^{-\Gamma t} I_s$ at $T\|M\|_2 = 12$ ($1.0537$) and decaying monotonically in parallel as $T$ increases ($0.8185, 0.6210, 0.4892$ on $H_{>0}$ vs.\ $0.7903, 0.5269, 0.3638$ on $G_{\mathrm{const}}$ at $T\|M\|_2 = 16, 24, 36$). Table~\ref{tab:sm_spec} compares Hann-FFT against our noise-floor-adaptive Block-Hankel ESPRIT pole-frequency estimator (\texttt{estimate\_rho\_esprit\_from\_G}), which eliminates window leakage (returning $0.0000$ on the damped constant control and $1.095\text{--}1.100\times \|M\|_2$ on $H_{>0}$ across $T\|M\|_2 \in \{12, 16, 24, 36\}$). Neither estimator is a guaranteed universal upper bound without Nyquist sampling ($\Delta t \|M\|_2 < \pi$; an explicit aliased test at $\Delta t \|M\|_2 = 4.0 > \pi$ underestimates $\|M\|_2$ to $0.812\times$) and boundary observability of extreme eigenmodes. Moreover, ESPRIT's SVD noise-floor cutoff ($\max(10^{-4}\sigma_1, 12\cdot \text{nf})$) and pole-modulus filter ($0.05 < |z| < 1.05$) are heuristic and can miss weak extreme modes at high noise ($\sigma \ge 10^{-3}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Spectral-scale estimator ratio $\hat{\rho} / \|M(H)\|_2$ on a strictly positive $6\times 10$ matrix $H_{>0}$ and a damped constant-signal control $G_{\mathrm{const}}(t) = e^{-\Gamma t} I_7$ (\nolinkurl{data/time_domain_tomography_results_v2.json}).}
+\label{tab:sm_spec}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_spectral_leakage.tex}}
+\end{table}
+
+\subsection{Fixed-Time and Fixed-Damping Continuous-Time Simulations}
+To separate observable-only $\rho$ estimation from simulation harnesses that scale $(T, \Gamma)$ by ground-truth $\|M(H)\|_2$, Table~\ref{tab:sm_fixed} reports continuous-time experiments with a strictly \emph{fixed} physical horizon $T = 2.0$, \emph{known} uniform damping $\Gamma = 0.08$, and $N_t = 64$ ($\sigma = 10^{-5}$, zero ground-truth access to $\|M(H)\|_2$ anywhere in data generation or recovery, and Nyquist-safe $\Delta t \|M\|_2 \le 0.176 < \pi$).
+
+\begin{table}[htbp]
+\centering
+\caption{Fixed physical horizon ($T = 2.0$) and known uniform damping ($\Gamma = 0.08$, $N_t = 64$, $\sigma = 10^{-5}$) continuous-time recovery using observable-only Block-Hankel ESPRIT $\hat{\rho}_{\mathrm{ESP}}$ (\nolinkurl{data/time_domain_tomography_results_v2.json}). At $(6,10)$, pass-conditional RMS ($1.08\text{e-}5$, over the $56/60$ converged trials) is reported as a local-basin accuracy reference alongside unconditional RMS ($2.82$, dominated by the $4/60$ non-convergent outliers).}
+\label{tab:sm_fixed}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_fixed_time.tex}}
+\end{table}
+
+\subsection{Expanded Chebyshev/QSP Scaling and Cross-Platform Reproducibility Note}
+Table~\ref{tab:sm_qsp} reports full simulated Chebyshev/QSP scaling (Protocol~B) across $(2,6)$ through $(8,12)$ under true i.i.d.\ symmetric Gaussian noise ($\sigma = 10^{-6}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Simulated discrete-time Chebyshev/QSP scaling under true i.i.d.\ symmetric Gaussian noise ($\rho = 1.10\|M(H)\|_2$, $\sigma = 10^{-6}$, \nolinkurl{data/time_domain_tomography_results_v2.json}). Columns \texttt{QSP $K_w$ Peel} and \texttt{QSP $K_w$+LM} report median relative Frobenius errors (with empirical success rate $\le 10^{-3}$ in parentheses); linearized Gaussian CRLB references are provided for Protocol~A in Table~\ref{tab:timedomain} and Table~\ref{tab:sm_fixed}.}
+\label{tab:sm_qsp}
+\resizebox{\textwidth}{!}{\input{tables/tab_supp_qsp.tex}}
+\end{table}
+
+\paragraph{Cross-Architecture Sensitivity in Divergent Baselines}
+Within any fixed host BLAS/LAPACK library, the benchmark suite is bit-for-bit deterministic across distinct \texttt{PYTHONHASHSEED} values (\nolinkurl{python/test_determinism.py}). Across distinct CPU architectures or BLAS builds, IEEE-754 rounding differences of $O(10^{-15})$ do not alter empirical success rates or convergent \texttt{K6} reconstructions, whereas severely ill-conditioned or divergent baselines (\texttt{k6\_ref\_float} dividing by $\beta \approx 0$, unregularized $K_w$ peeling blowing up to $10^4\text{--}10^{10}$, or chaotic cold-start LM basins) naturally amplify $10^{-15}$ perturbations into macroscopic floating-point differences. To prevent silent overflow/NaN cascades and cross-experiment coupling, all residual evaluations guard $\|H\|_F$ and $\|r\|_\infty \le 10^{140}$ explicitly, canonical benchmarks disable runtime-dependent pilot gating, and every experiment draws from an independent SHA-256-seeded RNG stream.
+
+\bibliographystyle{siamplain}
+\bibliography{references}
+
+\end{document}

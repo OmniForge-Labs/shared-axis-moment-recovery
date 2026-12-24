@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+title: "Exact Exponential Ambiguity and Optimal Depth-Six Recovery from Boundary Matrix Moments in Balanced Coupled Chains"
+version: "4.1.0"
+doi: "10.5281/zenodo.25582932"
+date-released: "2026-12-23"
+authors:
+  - family-names: "Reed"
+    given-names: "Dustin"
+    affiliation: "Omniforge Labs"
+    email: "research@omniforge.biz"
+    orcid: "https://orcid.org/0009-0001-3463-3143"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25518880"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25582932"
+    description: "Version 4.1.0 DOI"
+  - type: doi
+    value: "10.5281/zenodo.25567263"
+    description: "Archival Version 4.0.0 DOI"
+  - type: doi
+    value: "10.5281/zenodo.25558672"
+    description: "Archival Version 3.0.0 DOI"
+  - type: doi
+    value: "10.5281/zenodo.25552854"
+    description: "Archival Version 2.1.2 DOI"
+  - type: doi
+    value: "10.5281/zenodo.25518881"
+    description: "Archival Version 1.0.0 DOI"
+license: "MIT AND CC-BY-4.0"
+keywords:
+  - "inverse eigenvalue problems"
+  - "block matrix moments"
+  - "quadric pencils"
+  - "Krylov subspaces"
+  - "path-reversal symmetry"
+  - "Householder reflections"
+  - "generic fiber degree"
+  - "formal verification"
+  - "Lean 4"
+  - "numerical conditioning"
+  - "Cramer-Rao bound"

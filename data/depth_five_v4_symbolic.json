@@ -1,0 +1,141 @@
+{
+  "schema": "depth_five_v4_symbolic_and_65digit_verification",
+  "sympy_version": "1.14.0",
+  "mpmath_version": "1.3.0",
+  "groebner_and_claimD_exact": {
+    "u1_Q_groebner_dim": 4,
+    "u1_eliminant_squarefree": true,
+    "u2_Q_groebner_dim": 16,
+    "u2_Fp_groebner_dims": {
+      "101": 16,
+      "103": 16,
+      "107": 16,
+      "109": 16,
+      "113": 16
+    },
+    "claimD_u2_scalar_separation": [
+      {
+        "row_label": "e1=(1,0)",
+        "domain": "QQ",
+        "charpoly_degree": 16,
+        "squarefree": true,
+        "separates_all_16_points": true
+      },
+      {
+        "row_label": "e2=(0,1)",
+        "domain": "QQ",
+        "charpoly_degree": 16,
+        "squarefree": true,
+        "separates_all_16_points": true
+      },
+      {
+        "row_label": "dense=(2,-3)",
+        "domain": "QQ",
+        "charpoly_degree": 16,
+        "squarefree": true,
+        "separates_all_16_points": true
+      },
+      {
+        "row_label": "isotropic=(1,i)",
+        "domain": "QQ_I",
+        "charpoly_degree": 16,
+        "squarefree": true,
+        "separates_all_16_points": true
+      }
+    ]
+  },
+  "claimA_pencil_vandermonde_65digit": [
+    {
+      "u": 1,
+      "expected_4_pow_u": 4,
+      "distinct_solutions_found": 4,
+      "max_A5_B5_residual": "1.614e-64",
+      "min_pairwise_inf_dist": "1.319"
+    },
+    {
+      "u": 2,
+      "expected_4_pow_u": 16,
+      "distinct_solutions_found": 16,
+      "max_A5_B5_residual": "3.59e-62",
+      "min_pairwise_inf_dist": "0.8305"
+    },
+    {
+      "u": 3,
+      "expected_4_pow_u": 64,
+      "distinct_solutions_found": 64,
+      "max_A5_B5_residual": "3.077e-61",
+      "min_pairwise_inf_dist": "0.4889"
+    },
+    {
+      "u": 4,
+      "expected_4_pow_u": 256,
+      "distinct_solutions_found": 256,
+      "max_A5_B5_residual": "7.9e-62",
+      "min_pairwise_inf_dist": "0.2272"
+    }
+  ],
+  "claimB_and_quantifier_65digit": {
+    "claimB_exact_2_pow_2u_minus_1_ambient_certified": [
+      {
+        "u": 2,
+        "L": 6,
+        "total_complex_solutions": 16,
+        "total_real_solutions": 16,
+        "strictly_positive_solutions": 8,
+        "expected_2_pow_2u_minus_1": 8,
+        "strictly_negative_tail_solutions": 8,
+        "min_positive_tail_entry": "0.3872",
+        "min_abs_det_DF5": "0.0001561",
+        "max_ambient_R0_to_R5_residual": "9.496e-65",
+        "min_pairwise_inf_dist": "0.01506"
+      },
+      {
+        "u": 3,
+        "L": 7,
+        "total_complex_solutions": 64,
+        "total_real_solutions": 64,
+        "strictly_positive_solutions": 32,
+        "expected_2_pow_2u_minus_1": 32,
+        "strictly_negative_tail_solutions": 32,
+        "min_positive_tail_entry": "0.2664",
+        "min_abs_det_DF5": "7.928e-11",
+        "max_ambient_R0_to_R5_residual": "2.279e-64",
+        "min_pairwise_inf_dist": "0.01004"
+      }
+    ],
+    "claimB_positive_count_variation_near_y0": [
+      {
+        "u": 2,
+        "total_complex_solutions": 16,
+        "total_real_solutions": 16,
+        "strictly_positive_solutions_near_y0": 4,
+        "strictly_less_than_2_pow_2u_minus_1": true
+      },
+      {
+        "u": 3,
+        "total_complex_solutions": 64,
+        "total_real_solutions": 64,
+        "strictly_positive_solutions_near_y0": 4,
+        "strictly_less_than_2_pow_2u_minus_1": true
+      }
+    ],
+    "claimD_quantifier_reversal_counterexamples": [
+      {
+        "u": 2,
+        "H1_H2_inf_diff": "0.06024",
+        "m6_inf_diff": "0.0426",
+        "ell_inf_norm": "0.0426",
+        "ell_dot_dm6": "0.0",
+        "quantifier_reversal_refuted": true
+      },
+      {
+        "u": 3,
+        "H1_H2_inf_diff": "0.05452",
+        "m6_inf_diff": "0.03369",
+        "ell_inf_norm": "0.03369",
+        "ell_dot_dm6": "0.0",
+        "quantifier_reversal_refuted": true
+      }
+    ]
+  }
+}

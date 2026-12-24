@@ -1,0 +1,33 @@
+Dual Component-Specific Licensing & Scope Notice
+================================================
+
+Copyright (c) 2026 Dustin Reed (Omniforge Labs)
+
+This v4.0.0 release archive is distributed under component-specific licenses:
+
+1. Manuscript, Figures, Documentation, Metadata, Datasets & Visualizer
+   - Applies to: `paper/manuscript.tex`, `paper/supplement.tex`,
+     `paper/shared_header.tex`, `paper/references.bib`, `paper/tables/*`,
+     `paper/figures/*`, `paper/*.pdf`, `data/*`, `viz/*`, `README.md`,
+     `CITATION.cff`, `SHA256SUMS`.
+   - License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+   - Full text: see `LICENSE-CC-BY-4.0`.
+
+2. Standalone Core Lean 4 Formalization & Python Verification Code
+   - Applies to: `lean/*`, `python/*`, `paper/Makefile`, `verify_all.sh`.
+   - License: MIT License.
+   - Full text: see `LICENSE-MIT`.
+
+3. Bundled Third-Party LaTeX Macros (Unmodified)
+   - `paper/siamart/*`: Official SIAM LaTeX2e macro distribution
+     (`siamart251216.cls`, `siamplain.bst`, and accompanying SIAM
+     documentation/examples), redistributed unmodified in full per SIAM's
+     header terms.
+   - `paper/texfallback/*`: Standard LPPL/LGPL CTAN packages (`algorithm.sty`,
+     `algorithmic.sty`, `cleveref.sty`, `ntheorem.sty`) included solely as a
+     minimal-TeX-Live fallback searched after system TeX Live.
+
+4. Explicit Exclusion
+   - Proprietary discovery software, unrelated search/optimization
+     infrastructure, and production implementations are outside the scope
+     of this release, with no rights granted.

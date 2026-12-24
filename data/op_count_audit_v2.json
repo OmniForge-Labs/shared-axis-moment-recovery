@@ -1,0 +1,322 @@
+{
+  "schema": "shared_axis_op_counts_v2",
+  "mixed_3x7": {
+    "unhoisted_k6": {
+      "decoder": {
+        "muls": 406,
+        "adds": 188,
+        "subs": 183,
+        "divs": 15,
+        "total_ops": 792,
+        "max_num_bits": 19,
+        "max_den_bits": 13
+      },
+      "replay": {
+        "muls": 316,
+        "adds": 314,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 630,
+        "max_num_bits": 9,
+        "max_den_bits": 1
+      },
+      "total": 1422
+    },
+    "adjugate_hoisted_rank6_k6": {
+      "decoder": {
+        "muls": 255,
+        "adds": 142,
+        "subs": 111,
+        "divs": 9,
+        "total_ops": 517,
+        "max_num_bits": 26,
+        "max_den_bits": 1
+      },
+      "replay": {
+        "muls": 316,
+        "adds": 314,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 630,
+        "max_num_bits": 9,
+        "max_den_bits": 1
+      },
+      "total": 1147
+    },
+    "general_hoisted_k6": {
+      "decoder": {
+        "muls": 265,
+        "adds": 185,
+        "subs": 107,
+        "divs": 15,
+        "total_ops": 572,
+        "max_num_bits": 23,
+        "max_den_bits": 15
+      },
+      "replay": {
+        "muls": 316,
+        "adds": 314,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 630,
+        "max_num_bits": 9,
+        "max_den_bits": 1
+      },
+      "total": 1202
+    },
+    "baseline_k9": {
+      "decoder": {
+        "muls": 126,
+        "adds": 216,
+        "subs": 35,
+        "divs": 0,
+        "total_ops": 377,
+        "max_num_bits": 15,
+        "max_den_bits": 1
+      },
+      "replay": {
+        "muls": 1003,
+        "adds": 1053,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 2056,
+        "max_num_bits": 16,
+        "max_den_bits": 1
+      },
+      "total": 2433
+    },
+    "reconciliation_note": "Adjugate-hoisted + rank-6 polarized 3x3 decoder uses 1-bit denominators and specialized 3x3 cofactor/polarization shortcuts, whereas the general all-(u,L) hoisted decoder uses Gauss-Jordan u x u inversion and general symmetric outer sums. Both are audited here independently with identical op-counting semantics."
+  },
+  "balanced_scaling": [
+    {
+      "u": 2,
+      "L": 6,
+      "links": 12,
+      "K_sq": 6,
+      "K_worst": 8,
+      "sq_decoder": {
+        "muls": 117,
+        "adds": 76,
+        "subs": 53,
+        "divs": 9,
+        "total_ops": 255,
+        "max_num_bits": 13,
+        "max_den_bits": 7
+      },
+      "sq_replay": {
+        "muls": 151,
+        "adds": 148,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 299,
+        "max_num_bits": 9,
+        "max_den_bits": 1
+      },
+      "sq_total": 554,
+      "baseline_decoder": {
+        "muls": 42,
+        "adds": 76,
+        "subs": 16,
+        "divs": 0,
+        "total_ops": 134,
+        "max_num_bits": 11,
+        "max_den_bits": 1
+      },
+      "baseline_replay": {
+        "muls": 302,
+        "adds": 309,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 611,
+        "max_num_bits": 14,
+        "max_den_bits": 1
+      },
+      "baseline_total": 745,
+      "speedup_ratio": 1.3448
+    },
+    {
+      "u": 3,
+      "L": 7,
+      "links": 21,
+      "K_sq": 6,
+      "K_worst": 9,
+      "sq_decoder": {
+        "muls": 272,
+        "adds": 182,
+        "subs": 99,
+        "divs": 13,
+        "total_ops": 566,
+        "max_num_bits": 10,
+        "max_den_bits": 6
+      },
+      "sq_replay": {
+        "muls": 319,
+        "adds": 317,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 636,
+        "max_num_bits": 10,
+        "max_den_bits": 1
+      },
+      "sq_total": 1202,
+      "baseline_decoder": {
+        "muls": 168,
+        "adds": 213,
+        "subs": 34,
+        "divs": 0,
+        "total_ops": 415,
+        "max_num_bits": 16,
+        "max_den_bits": 1
+      },
+      "baseline_replay": {
+        "muls": 995,
+        "adds": 1047,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 2042,
+        "max_num_bits": 16,
+        "max_den_bits": 1
+      },
+      "baseline_total": 2457,
+      "speedup_ratio": 2.0441
+    },
+    {
+      "u": 4,
+      "L": 8,
+      "links": 32,
+      "K_sq": 6,
+      "K_worst": 10,
+      "sq_decoder": {
+        "muls": 501,
+        "adds": 348,
+        "subs": 188,
+        "divs": 23,
+        "total_ops": 1060,
+        "max_num_bits": 23,
+        "max_den_bits": 19
+      },
+      "sq_replay": {
+        "muls": 608,
+        "adds": 608,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 1216,
+        "max_num_bits": 11,
+        "max_den_bits": 1
+      },
+      "sq_total": 2276,
+      "baseline_decoder": {
+        "muls": 316,
+        "adds": 496,
+        "subs": 64,
+        "divs": 0,
+        "total_ops": 876,
+        "max_num_bits": 19,
+        "max_den_bits": 1
+      },
+      "baseline_replay": {
+        "muls": 2197,
+        "adds": 2273,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 4470,
+        "max_num_bits": 22,
+        "max_den_bits": 1
+      },
+      "baseline_total": 5346,
+      "speedup_ratio": 2.3489
+    },
+    {
+      "u": 5,
+      "L": 9,
+      "links": 45,
+      "K_sq": 6,
+      "K_worst": 11,
+      "sq_decoder": {
+        "muls": 846,
+        "adds": 591,
+        "subs": 302,
+        "divs": 33,
+        "total_ops": 1772,
+        "max_num_bits": 32,
+        "max_den_bits": 22
+      },
+      "sq_replay": {
+        "muls": 915,
+        "adds": 918,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 1833,
+        "max_num_bits": 10,
+        "max_den_bits": 1
+      },
+      "sq_total": 3605,
+      "baseline_decoder": {
+        "muls": 705,
+        "adds": 975,
+        "subs": 114,
+        "divs": 0,
+        "total_ops": 1794,
+        "max_num_bits": 23,
+        "max_den_bits": 1
+      },
+      "baseline_replay": {
+        "muls": 4444,
+        "adds": 4610,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 9054,
+        "max_num_bits": 23,
+        "max_den_bits": 1
+      },
+      "baseline_total": 10848,
+      "speedup_ratio": 3.0092
+    },
+    {
+      "u": 6,
+      "L": 10,
+      "links": 60,
+      "K_sq": 6,
+      "K_worst": 12,
+      "sq_decoder": {
+        "muls": 1291,
+        "adds": 908,
+        "subs": 455,
+        "divs": 45,
+        "total_ops": 2699,
+        "max_num_bits": 39,
+        "max_den_bits": 22
+      },
+      "sq_replay": {
+        "muls": 1335,
+        "adds": 1342,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 2677,
+        "max_num_bits": 11,
+        "max_den_bits": 1
+      },
+      "sq_total": 5376,
+      "baseline_decoder": {
+        "muls": 1200,
+        "adds": 1716,
+        "subs": 171,
+        "divs": 0,
+        "total_ops": 3087,
+        "max_num_bits": 26,
+        "max_den_bits": 1
+      },
+      "baseline_replay": {
+        "muls": 7339,
+        "adds": 7524,
+        "subs": 0,
+        "divs": 0,
+        "total_ops": 14863,
+        "max_num_bits": 29,
+        "max_den_bits": 1
+      },
+      "baseline_total": 17950,
+      "speedup_ratio": 3.3389
+    }
+  ]
+}

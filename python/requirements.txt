@@ -1,0 +1,9 @@
+# Core numerical & verification dependencies (exact tested versions for byte-for-byte JSON parity):
+numpy>=2.0,<3.0        # tested: 2.x (also used by independent_verifier.py float64 sanity check)
+scipy>=1.13,<2.0       # tested: 1.13+
+matplotlib>=3.8,<4.0   # tested: 3.8+
+# Full-release symbolic & high-precision cross-check dependencies (required under --require-deps / verify_all.sh):
+sympy==1.14.0
+mpmath==1.3.0
+# Note: pure-stdlib exact verifiers (verify_all_u_k5.py, verify_depth_five_v4.py,
+# verify_positive_singular_fibers.py, verify_hankel_rank_all_u.py) require ZERO third-party packages.
